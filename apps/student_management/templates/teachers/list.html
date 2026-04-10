@@ -1,0 +1,78 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="pagetitle">
+    <h1>Teachers Management</h1>
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'students:dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item active">Teachers</li>
+        </ol>
+    </nav>
+</div>
+
+<section class="section">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Staff & Teachers</h5>
+
+                    <div class="table-responsive">
+                        <table class="table datatable table-hover">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Full Name</th>
+                                    <th>Email</th>
+                                    <th>Groups</th>
+                                    <th>Total Students</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for t in teachers %}
+                                <tr>
+                                    <td>{{ forloop.counter }}</td>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            {% if t.profile.photo %}
+                                            <img src="{{ t.profile.photo.url }}" alt="Profile"
+                                                class="rounded-circle me-3"
+                                                style="width: 35px; height: 35px; object-fit: cover;">
+                                            {% else %}
+                                            <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center me-3"
+                                                style="width: 35px; height: 35px; font-size: 14px;">
+                                                {{ t.first_name|first }}{{ t.last_name|first }}
+                                            </div>
+                                            {% endif %}
+                                            <div>
+                                                <a href="{% url 'students:teacher_detail' t.pk %}"
+                                                    class="fw-bold text-primary">
+                                                    {{ t.get_full_name|default:t.username }}
+                                                </a>
+                                                <br>
+                                                <small class="text-muted">@{{ t.username }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ t.email }}</td>
+                                    <td><span class="badge bg-primary">{{ t.group_count }} Groups</span></td>
+                                    <td><span class="badge bg-info text-dark">{{ t.student_count }} Students</span></td>
+                                    <td>
+                                        <a href="{% url 'students:teacher_detail' t.pk %}" class="btn btn-sm btn-light">
+                                            <i class="bi bi-eye"></i> View Detail
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

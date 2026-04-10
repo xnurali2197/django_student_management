@@ -1,0 +1,323 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="pagetitle">
+    <h1>Attendance History</h1>
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'students:dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'students:group_list' %}">Groups</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'students:group_detail' group.pk %}">{{ group.name }}</a></li>
+            <li class="breadcrumb-item active">Attendance History</li>
+        </ol>
+    </nav>
+</div>
+
+<section class="section">
+    <div class="row">
+        <div class="col-lg-12">
+            <!-- Month Navigation -->
+            <div class="card mb-3">
+                <div class="card-body pt-3">
+                    <div class="d-flex flex-wrap gap-2 justify-content-center">
+                        {% for item in navigation_months %}
+                        <a href="?month={{ item.date.month }}&year={{ item.date.year }}"
+                            class="btn btn-sm {% if item.is_active %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                            {{ item.date|date:"F Y" }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h5 class="card-title mb-0">
+                            {{ group.name }} - {{ selected_month|date:"F Y" }}
+                            <span class="badge bg-info text-dark ms-2">{{ group.get_schedule_type_display }}</span>
+                        </h5>
+                        <div class="text-end">
+                            <a href="{% url 'students:attendance_take' group.pk %}" class="btn btn-sm btn-success">
+                                <i class="bi bi-plus-circle"></i> Take Attendance
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-bordered table-hover text-center align-middle attendance-matrix">
+                            <thead class="table-light">
+                                <tr>
+                                    <th class="text-start sticky-column" style="min-width: 150px;">Student Name</th>
+                                    {% for d in dates %}
+                                    <th class="{% if d.is_today %}bg-warning-subtle{% endif %}" title="Group Feedback">
+                                        {{ d.date|date:"j" }}<br>
+                                        <small>{{ d.date|date:"D" }}</small>
+                                        <div class="mt-1">
+                                            <i class="bi bi-chat-dots group-feedback-icon {% if d.group_feedback %}text-primary{% else %}text-muted{% endif %}"
+                                                onclick="openGroupFeedbackModal('{{ d.date }}', '{{ d.group_feedback|escapejs }}')"
+                                                style="cursor: pointer; font-size: 0.9rem;"></i>
+                                        </div>
+                                    </th>
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in matrix %}
+                                <tr>
+                                    <td class="text-start fw-bold sticky-column">
+                                        {{ row.student.first_name }} {{ row.student.last_name }}
+                                    </td>
+                                    {% for record in row.records %}
+                                    <td class="{% if record.date == today %}bg-warning-subtle{% endif %} attendance-cell"
+                                        data-date="{{ record.date }}" data-student="{{ row.student.id }}">
+
+                                        <div class="attendance-controls d-flex flex-column align-items-center gap-1">
+                                            <!-- Attendance Toggle -->
+                                            <div class="status-toggle-wrapper">
+                                                {% if record.is_present %}
+                                                <span class="badge bg-success status-badge"
+                                                    onclick="toggleAttendance(this, 'absent')">+</span>
+                                                {% elif record.is_absent %}
+                                                <span class="badge bg-danger status-badge"
+                                                    onclick="toggleAttendance(this, 'present')">-</span>
+                                                {% else %}
+                                                <span class="badge bg-secondary status-badge"
+                                                    onclick="toggleAttendance(this, 'present')">?</span>
+                                                {% endif %}
+                                            </div>
+
+                                            <div class="d-flex gap-2 align-items-center">
+                                                <!-- Payment Checkbox -->
+                                                <div class="form-check m-0 p-0">
+                                                    <input type="checkbox" class="form-check-input m-0" {% if record.is_paid %}checked{% endif %}
+                                                        onclick="togglePayment(this)" title="Monthly Payment">
+                                                </div>
+
+                                                <!-- Individual Feedback -->
+                                                <i class="bi bi-chat-text feedback-icon {% if record.feedback %}text-primary{% else %}text-muted{% endif %}"
+                                                    onclick="openFeedbackModal('{{ row.student.id }}', '{{ record.date }}', '{{ record.feedback|escapejs }}')"
+                                                    title="Daily Feedback"
+                                                    style="cursor: pointer; font-size: 0.9rem;"></i>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    {% endfor %}
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    {% if not matrix %}
+                    <div class="alert alert-info text-center mt-3">
+                        No students enrolled in this group.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Simple API for AJAX toggles -->
+<!-- Individual Feedback Modal -->
+<div class="modal fade" id="feedbackModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Student Daily Feedback</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="feedbackStudentId">
+                <input type="hidden" id="feedbackDate">
+                <textarea id="feedbackText" class="form-control" rows="4"
+                    placeholder="Enter daily performance feedback..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="saveFeedback()">Save Feedback</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Group Feedback Modal -->
+<div class="modal fade" id="groupFeedbackModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Group Daily Feedback</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <input type="hidden" id="groupFeedbackDate">
+                <textarea id="groupFeedbackText" class="form-control" rows="4"
+                    placeholder="Enter overall group feedback for today..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" onclick="saveGroupFeedback()">Save Group Feedback</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function toggleAttendance(element, newStatus) {
+        const cell = element.closest('.attendance-cell');
+        const studentId = cell.dataset.student;
+        const date = cell.dataset.date;
+        const groupId = "{{ group.id }}";
+
+        const response = await fetch("{% url 'students:attendance_update_ajax' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                student_id: studentId,
+                group_id: groupId,
+                date: date,
+                status: newStatus
+            })
+        });
+
+        if (response.ok) {
+            location.reload();
+        }
+    }
+
+    async function togglePayment(element) {
+        const cell = element.closest('.attendance-cell');
+        const studentId = cell.dataset.student;
+        const date = cell.dataset.date;
+        const groupId = "{{ group.id }}";
+
+        const response = await fetch("{% url 'students:payment_toggle_ajax' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                student_id: studentId,
+                group_id: groupId,
+                date: date
+            })
+        });
+
+        if (response.ok) {
+            location.reload();
+        }
+    }
+
+    function openFeedbackModal(studentId, date, currentFeedback) {
+        document.getElementById('feedbackStudentId').value = studentId;
+        document.getElementById('feedbackDate').value = date;
+        document.getElementById('feedbackText').value = currentFeedback;
+        new bootstrap.Modal(document.getElementById('feedbackModal')).show();
+    }
+
+    async function saveFeedback() {
+        const studentId = document.getElementById('feedbackStudentId').value;
+        const date = document.getElementById('feedbackDate').value;
+        const feedback = document.getElementById('feedbackText').value;
+        const groupId = "{{ group.id }}";
+
+        const response = await fetch("{% url 'students:attendance_update_ajax' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                student_id: studentId,
+                group_id: groupId,
+                date: date,
+                feedback: feedback
+            })
+        });
+
+        if (response.ok) {
+            location.reload();
+        }
+    }
+
+    function openGroupFeedbackModal(date, currentFeedback) {
+        document.getElementById('groupFeedbackDate').value = date;
+        document.getElementById('groupFeedbackText').value = currentFeedback;
+        new bootstrap.Modal(document.getElementById('groupFeedbackModal')).show();
+    }
+
+    async function saveGroupFeedback() {
+        const date = document.getElementById('groupFeedbackDate').value;
+        const feedback = document.getElementById('groupFeedbackText').value;
+        const groupId = "{{ group.id }}";
+
+        const response = await fetch("{% url 'students:group_feedback_update_ajax' %}", {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+                group_id: groupId,
+                date: date,
+                feedback: feedback
+            })
+        });
+
+        if (response.ok) {
+            location.reload();
+        }
+    }
+</script>
+
+<style>
+    .attendance-matrix th,
+    .attendance-matrix td {
+        padding: 0.5rem 0.3rem !important;
+        font-size: 0.85rem;
+    }
+
+    .sticky-column {
+        position: sticky;
+        left: 0;
+        background-color: white;
+        z-index: 10;
+        box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
+    }
+
+    .bg-warning-subtle {
+        background-color: rgba(255, 193, 7, 0.1) !important;
+    }
+
+    .status-badge {
+        cursor: pointer;
+        width: 24px;
+        height: 24px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.1rem;
+        user-select: none;
+    }
+
+    .cell-paid {
+        background-color: #f0f0f0 !important;
+        color: #999 !important;
+    }
+
+    .cell-paid .status-badge {
+        opacity: 0.6;
+    }
+
+    .attendance-cell:hover {
+        background-color: rgba(0, 0, 0, 0.02);
+    }
+</style>
+{% endblock %}

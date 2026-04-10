@@ -1,0 +1,299 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+  .settings-card {
+    border: none;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+    border-radius: 15px;
+    margin-bottom: 30px;
+  }
+
+  .settings-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 20px 30px;
+    border-radius: 15px 15px 0 0;
+  }
+
+  .settings-header h5 {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .settings-body {
+    padding: 30px;
+  }
+
+  .password-requirements {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 10px;
+    margin-top: 15px;
+  }
+
+  .password-requirements ul {
+    margin: 10px 0 0 0;
+    padding-left: 20px;
+  }
+
+  .password-requirements li {
+    color: #6c757d;
+    margin: 5px 0;
+  }
+
+  .danger-zone {
+    background: #fff5f5;
+    border: 2px solid #f8d7da;
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 20px;
+  }
+
+  .danger-zone h6 {
+    color: #dc3545;
+    font-weight: 600;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pagetitle">
+  <h1>Account Settings</h1>
+  <nav>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'students:dashboard' %}">Dashboard</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'accounts:profile' %}">Profile</a></li>
+      <li class="breadcrumb-item active">Settings</li>
+    </ol>
+  </nav>
+</div>
+
+<section class="section">
+  <div class="row">
+    <div class="col-lg-8 mx-auto">
+
+      {% if messages %}
+      {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+      {% endfor %}
+      {% endif %}
+
+      <!-- Account Information -->
+      <div class="card settings-card">
+        <div class="settings-header">
+          <h5><i class="bi bi-person-circle"></i> Account Information</h5>
+        </div>
+        <div class="settings-body">
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="text-muted small">Username</label>
+              <p class="h6">@{{ user.username }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="text-muted small">Email</label>
+              <p class="h6">{{ user.email }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="text-muted small">Full Name</label>
+              <p class="h6">{{ user.get_full_name }}</p>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label class="text-muted small">Account Created</label>
+              <p class="h6">{{ user.date_joined|date:"F d, Y" }}</p>
+            </div>
+          </div>
+
+          <div class="mt-3">
+            <a href="{% url 'accounts:profile' %}" class="btn btn-primary">
+              <i class="bi bi-pencil-square"></i> Edit Profile
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Change Password -->
+      <div class="card settings-card">
+        <div class="settings-header">
+          <h5><i class="bi bi-shield-lock"></i> Change Password</h5>
+        </div>
+        <div class="settings-body">
+          <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="change_password" value="1">
+
+            <div class="mb-3">
+              <label for="old_password" class="form-label">
+                <i class="bi bi-lock-fill"></i> Current Password
+              </label>
+              <input type="password" class="form-control" id="old_password" name="old_password" required>
+            </div>
+
+            <div class="mb-3">
+              <label for="new_password1" class="form-label">
+                <i class="bi bi-key-fill"></i> New Password
+              </label>
+              <input type="password" class="form-control" id="new_password1" name="new_password1" required>
+            </div>
+
+            <div class="mb-3">
+              <label for="new_password2" class="form-label">
+                <i class="bi bi-key-fill"></i> Confirm New Password
+              </label>
+              <input type="password" class="form-control" id="new_password2" name="new_password2" required>
+              <div id="passwordMatch" class="form-text"></div>
+            </div>
+
+            <div class="password-requirements">
+              <strong><i class="bi bi-info-circle"></i> Password Requirements:</strong>
+              <ul>
+                <li>At least 8 characters long</li>
+                <li>Mix of uppercase and lowercase letters (recommended)</li>
+                <li>Include numbers (recommended)</li>
+                <li>Include special characters (recommended)</li>
+              </ul>
+            </div>
+
+            <div class="mt-4">
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-circle"></i> Change Password
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Preferences -->
+      <div class="card settings-card">
+        <div class="settings-header">
+          <h5><i class="bi bi-sliders"></i> Preferences</h5>
+        </div>
+        <div class="settings-body">
+          <div class="mb-3">
+            <label class="form-check-label d-block mb-2">
+              <strong>Email Notifications</strong>
+            </label>
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="emailNotifications" checked>
+              <label class="form-check-label" for="emailNotifications">
+                Receive email notifications about student updates
+              </label>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="weeklyReports" checked>
+              <label class="form-check-label" for="weeklyReports">
+                Receive weekly summary reports
+              </label>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <div class="form-check form-switch">
+              <input class="form-check-input" type="checkbox" id="marketingEmails">
+              <label class="form-check-label" for="marketingEmails">
+                Receive news and updates about Edura
+              </label>
+            </div>
+          </div>
+
+          <div class="mt-4">
+            <button type="button" class="btn btn-primary">
+              <i class="bi bi-check-circle"></i> Save Preferences
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Security -->
+      <div class="card settings-card">
+        <div class="settings-header">
+          <h5><i class="bi bi-shield-check"></i> Security</h5>
+        </div>
+        <div class="settings-body">
+          <div class="mb-4">
+            <h6>Two-Factor Authentication</h6>
+            <p class="text-muted">Add an extra layer of security to your account</p>
+            <button type="button" class="btn btn-outline-primary">
+              <i class="bi bi-shield-plus"></i> Enable 2FA (Coming Soon)
+            </button>
+          </div>
+
+          <div class="mb-4">
+            <h6>Active Sessions</h6>
+            <p class="text-muted">You are currently logged in on this device</p>
+            <button type="button" class="btn btn-outline-danger">
+              <i class="bi bi-x-circle"></i> Sign Out Other Devices (Coming Soon)
+            </button>
+          </div>
+
+          <div class="danger-zone">
+            <h6><i class="bi bi-exclamation-triangle-fill"></i> Danger Zone</h6>
+            <p class="text-muted mb-3">Once you delete your account, there is no going back. Please be certain.</p>
+            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteAccountModal">
+              <i class="bi bi-trash"></i> Delete Account
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Delete Account Modal -->
+<div class="modal fade" id="deleteAccountModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title"><i class="bi bi-exclamation-triangle-fill"></i> Delete Account</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p><strong>Are you absolutely sure?</strong></p>
+        <p>This action cannot be undone. This will permanently delete your account and remove all your data from our
+          servers.</p>
+        <p class="text-danger"><strong>This feature is not yet implemented for safety reasons.</strong></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="button" class="btn btn-danger" disabled>
+          <i class="bi bi-trash"></i> I understand, delete my account
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Password match validation
+  const newPassword1 = document.getElementById('new_password1');
+  const newPassword2 = document.getElementById('new_password2');
+  const matchDiv = document.getElementById('passwordMatch');
+
+  if (newPassword2) {
+    newPassword2.addEventListener('input', function () {
+      if (newPassword1.value && newPassword2.value) {
+        if (newPassword1.value === newPassword2.value) {
+          matchDiv.textContent = 'Passwords match ✓';
+          matchDiv.className = 'form-text text-success';
+        } else {
+          matchDiv.textContent = 'Passwords do not match ✗';
+          matchDiv.className = 'form-text text-danger';
+        }
+      } else {
+        matchDiv.textContent = '';
+      }
+    });
+  }
+</script>
+{% endblock %}

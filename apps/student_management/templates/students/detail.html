@@ -1,0 +1,327 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+  .profile-card {
+    border: none;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+  }
+
+  .profile-photo {
+    width: 150px;
+    height: 150px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 5px solid #f8f9fa;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .info-label {
+    font-weight: 600;
+    color: #6c757d;
+    margin-bottom: 5px;
+  }
+
+  .info-value {
+    font-size: 1.1rem;
+    color: #333;
+    margin-bottom: 20px;
+  }
+
+  .status-badge-large {
+    padding: 8px 20px;
+    border-radius: 25px;
+    font-size: 14px;
+    font-weight: 600;
+    display: inline-block;
+  }
+
+  .status-active {
+    background-color: #28a745;
+    color: white;
+  }
+
+  .status-inactive {
+    background-color: #6c757d;
+    color: white;
+  }
+
+  .status-graduated {
+    background-color: #17a2b8;
+    color: white;
+  }
+
+  .status-dropped {
+    background-color: #dc3545;
+    color: white;
+  }
+
+  .status-transferred {
+    background-color: #ffc107;
+    color: #333;
+  }
+
+  .action-btn-group .btn {
+    margin: 5px;
+  }
+
+  .info-icon {
+    color: #4154f1;
+    margin-right: 10px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pagetitle">
+  <h1>Student Profile</h1>
+  <nav>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'students:dashboard' %}">Dashboard</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'students:student_list' %}">Students</a></li>
+      <li class="breadcrumb-item active">Profile</li>
+    </ol>
+  </nav>
+</div><!-- End Page Title -->
+
+<section class="section profile">
+  <div class="row">
+
+    <!-- Profile Card -->
+    <div class="col-xl-4">
+      <div class="card profile-card">
+        <div class="card-body pt-4 text-center">
+
+          {% if student.photo %}
+          <img src="{{ student.photo.url }}" alt="{{ student.first_name }}" class="profile-photo mb-3">
+          {% else %}
+          <i class="bi bi-person-circle" style="font-size: 150px; color: #ccc;"></i>
+          {% endif %}
+
+          <h2>{{ student.first_name }} {{ student.last_name }}</h2>
+          <h5 class="text-muted">{{ student.current_academic_level|default:"N/A" }}</h5>
+
+          <div class="mt-3">
+            <span class="status-badge-large status-{{ student.enrollment_status }}">
+              {{ student.get_enrollment_status_display }}
+            </span>
+          </div>
+
+          <div class="action-btn-group mt-4">
+            <a href="{% url 'students:student_edit' student.pk %}" class="btn btn-warning">
+              <i class="bi bi-pencil"></i> Edit Profile
+            </a>
+            <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+              <i class="bi bi-trash"></i> Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Profile Details -->
+    <div class="col-xl-8">
+      <div class="card profile-card">
+        <div class="card-body pt-4">
+          <h5 class="card-title">
+            <i class="bi bi-info-circle info-icon"></i>Personal Information
+          </h5>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="info-label">
+                <i class="bi bi-person"></i> First Name
+              </div>
+              <div class="info-value">{{ student.first_name }}</div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="info-label">
+                <i class="bi bi-person"></i> Last Name
+              </div>
+              <div class="info-value">{{ student.last_name }}</div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="info-label">
+                <i class="bi bi-calendar"></i> Birth Date
+              </div>
+              <div class="info-value">{{ student.birth_date|date:"F d, Y" }}</div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="info-label">
+                <i class="bi bi-hourglass-split"></i> Age
+              </div>
+              <div class="info-value">{{ student.get_age }} years old</div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="info-label">
+                <i class="bi bi-gender-ambiguous"></i> Gender
+              </div>
+              <div class="info-value">
+                {% if student.gender == 'M' %}
+                Male
+                {% elif student.gender == 'F' %}
+                Female
+                {% else %}
+                Other
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="info-label">
+                <i class="bi bi-telephone"></i> Phone Number
+              </div>
+              <div class="info-value">
+                {% if student.phone_number %}
+                {{ student.phone_number }}
+                {% else %}
+                <span class="text-muted">Not provided</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+
+          <hr>
+
+          <h5 class="card-title mt-4">
+            <i class="bi bi-mortarboard info-icon"></i>Academic Information
+          </h5>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="info-label">
+                <i class="bi bi-book"></i> Current Academic Level
+              </div>
+              <div class="info-value">{{ student.current_academic_level|default:"N/A" }}</div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="info-label">
+                <i class="bi bi-clipboard-check"></i> Enrollment Status
+              </div>
+              <div class="info-value">
+                <span class="status-badge-large status-{{ student.enrollment_status }}">
+                  {{ student.get_enrollment_status_display }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <hr>
+
+          <h5 class="card-title mt-4">
+            <i class="bi bi-clock-history info-icon"></i>Record Information
+          </h5>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="info-label">
+                <i class="bi bi-calendar-plus"></i> Created At
+              </div>
+              <div class="info-value">{{ student.created_at|date:"F d, Y - g:i A" }}</div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="info-label">
+                <i class="bi bi-calendar-check"></i> Last Updated
+              </div>
+              <div class="info-value">{{ student.updated_at|date:"F d, Y - g:i A" }}</div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-12">
+              <div class="info-label">
+                <i class="bi bi-key"></i> Student ID
+              </div>
+              <div class="info-value">
+                <code>{{ student.id }}</code>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Achievements Section -->
+        <div class="card mt-4">
+          <div class="card-body">
+            <h5 class="card-title d-flex justify-content-between align-items-center">
+              Achievements & Certificates
+              <a href="{% url 'students:achievement_create' student.pk %}" class="btn btn-sm btn-outline-primary">
+                <i class="bi bi-plus-lg"></i> Add Achievement
+              </a>
+            </h5>
+
+            {% if student.achievements.all %}
+            <div class="list-group list-group-flush">
+              {% for achievement in student.achievements.all %}
+              <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                <div>
+                  <h6 class="mb-1">{{ achievement.title }}</h6>
+                  <p class="mb-1 small text-muted">{{ achievement.description }}</p>
+                  <small class="text-secondary">Earned: {{ achievement.date_earned|date:"M d, Y" }}</small>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  {% if achievement.file %}
+                  <a href="{{ achievement.file.url }}" target="_blank" class="btn btn-sm btn-light"
+                    title="View Certificate">
+                    <i class="bi bi-file-earmark-pdf text-danger"></i>
+                  </a>
+                  {% endif %}
+                  <form method="POST" action="{% url 'students:achievement_delete' achievement.pk %}"
+                    onsubmit="return confirm('Delete this achievement?');">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-light text-danger" title="Delete">
+                      <i class="bi bi-trash"></i>
+                    </button>
+                  </form>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+            {% else %}
+            <p class="text-muted small mb-0">No achievements recorded yet.</p>
+            {% endif %}
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Confirm Delete</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to delete <strong>{{ student.first_name }} {{ student.last_name }}</strong>?</p>
+        <p class="text-danger"><i class="bi bi-exclamation-triangle"></i> This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <form method="POST" action="{% url 'students:student_delete' student.pk %}" style="display: inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">Delete Student</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+{% endblock %}

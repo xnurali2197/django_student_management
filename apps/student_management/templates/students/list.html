@@ -1,0 +1,250 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+  .student-photo {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .status-badge {
+    padding: 4px 12px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .status-active {
+    background-color: #28a745;
+    color: white;
+  }
+
+  .status-inactive {
+    background-color: #6c757d;
+    color: white;
+  }
+
+  .status-graduated {
+    background-color: #17a2b8;
+    color: white;
+  }
+
+  .status-dropped {
+    background-color: #dc3545;
+    color: white;
+  }
+
+  .status-transferred {
+    background-color: #ffc107;
+    color: #333;
+  }
+
+  .action-buttons .btn {
+    margin: 0 2px;
+    padding: 6px 12px;
+    font-size: 14px;
+  }
+
+  .table-hover tbody tr:hover {
+    background-color: #f8f9fa;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pagetitle">
+  <h1>Student Directory</h1>
+  <nav>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'students:dashboard' %}">Dashboard</a></li>
+      <li class="breadcrumb-item active">Student List</li>
+    </ol>
+  </nav>
+</div><!-- End Page Title -->
+
+<section class="section">
+  <div class="row">
+    <div class="col-lg-12">
+
+      <div class="card">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="card-title">Registered Students</h5>
+            <a href="{% url 'students:student_create' %}" class="btn btn-primary">
+              <i class="bi bi-person-plus"></i> Add New Student
+            </a>
+          </div>
+
+          <!-- Advanced Filters -->
+          <form method="GET" class="row g-2 mb-4">
+            <!-- Search -->
+            <div class="col-md-3">
+              <input type="text" name="search" class="form-control" placeholder="Search by name..."
+                value="{{ search_query|default:'' }}">
+            </div>
+
+            <!-- Status Filter -->
+            <div class="col-md-2">
+              <select name="status" class="form-select">
+                <option value="">Status: All</option>
+                <option value="active" {% if filter_status == 'active' %}selected{% endif %}>Active</option>
+                <option value="inactive" {% if filter_status == 'inactive' %}selected{% endif %}>Inactive</option>
+                <option value="graduated" {% if filter_status == 'graduated' %}selected{% endif %}>Graduated</option>
+                <option value="dropped" {% if filter_status == 'dropped' %}selected{% endif %}>Dropped</option>
+              </select>
+            </div>
+
+            <!-- Group Filter -->
+            <div class="col-md-2">
+              <select name="group" class="form-select">
+                <option value="">Group: All</option>
+                {% for g in all_groups %}
+                <option value="{{ g.id }}" {% if filter_group == g.id %}selected{% endif %}>{{ g.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <!-- Payment Filter -->
+            <div class="col-md-2">
+              <select name="payment_status" class="form-select">
+                <option value="">Payment: All</option>
+                <option value="paid" {% if filter_payment == 'paid' %}selected{% endif %}>Fully Paid</option>
+                <option value="unpaid" {% if filter_payment == 'unpaid' %}selected{% endif %}>Has Unpaid</option>
+              </select>
+            </div>
+
+            <!-- Age Filter -->
+            <div class="col-md-1">
+              <input type="number" name="min_age" class="form-control" placeholder="Min Age"
+                value="{{ min_age|default:'' }}">
+            </div>
+            <div class="col-md-1">
+              <input type="number" name="max_age" class="form-control" placeholder="Max Age"
+                value="{{ max_age|default:'' }}">
+            </div>
+
+            <div class="col-md-1">
+              <button type="submit" class="btn btn-secondary w-100" title="Apply Filters"><i
+                  class="bi bi-filter"></i></button>
+            </div>
+          </form>
+
+          {% if students %}
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th scope="col">#</th>
+                  <th scope="col">Name</th>
+                  <th scope="col">Group</th>
+                  <th scope="col">Gender</th>
+                  <th scope="col">Academic Level</th>
+                  <th scope="col">Age</th>
+                  <th scope="col">Enrollment</th>
+                  <th scope="col">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for student in students %}
+                <tr>
+                  <th scope="row">{{ forloop.counter }}</th>
+                  <td>
+                    <div class="d-flex align-items-center">
+                      {% if student.photo %}
+                      <img src="{{ student.photo.url }}" alt="{{ student.first_name }}" class="student-photo me-2">
+                      {% else %}
+                      <i class="bi bi-person-circle fs-3 me-2"></i>
+                      {% endif %}
+                      <span>{{ student.first_name }} {{ student.last_name }}</span>
+                    </div>
+                  </td>
+                  <td>
+                    {% for group in student.groups.all %}
+                    <span class="badge bg-light text-dark border">{{ group.name }}</span>
+                    {% empty %}
+                    <span class="text-muted small">No group</span>
+                    {% endfor %}
+                  </td>
+                  <td>
+                    {% if student.gender == 'M' %}
+                    Male
+                    {% elif student.gender == 'F' %}
+                    Female
+                    {% else %}
+                    Other
+                    {% endif %}
+                  </td>
+                  <td>{{ student.get_current_academic_level_display }}</td>
+                  <td>{{ student.get_age }}</td>
+                  <td>
+                    <span class="status-badge status-{{ student.enrollment_status }}">
+                      {{ student.get_enrollment_status_display }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="action-buttons">
+                      <a href="{% url 'students:student_detail' student.pk %}" class="btn btn-sm btn-primary"
+                        title="View Profile">
+                        <i class="bi bi-eye"></i> View
+                      </a>
+                      <a href="{% url 'students:student_edit' student.pk %}" class="btn btn-sm btn-warning"
+                        title="Edit">
+                        <i class="bi bi-pencil"></i> Edit
+                      </a>
+                      <button type="button" class="btn btn-sm btn-danger" data-bs-toggle="modal"
+                        data-bs-target="#deleteModal{{ student.pk }}" title="Delete">
+                        <i class="bi bi-trash"></i> Delete
+                      </button>
+                    </div>
+
+                    <!-- Delete Confirmation Modal -->
+                    <div class="modal fade" id="deleteModal{{ student.pk }}" tabindex="-1">
+                      <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                          <div class="modal-header">
+                            <h5 class="modal-title">Confirm Delete</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                          </div>
+                          <div class="modal-body">
+                            Are you sure you want to delete <strong>{{ student.first_name }} {{ student.last_name
+                              }}</strong>?
+                            <br>This action cannot be undone.
+                          </div>
+                          <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <form method="POST" action="{% url 'students:student_delete' student.pk %}"
+                              style="display: inline;">
+                              {% csrf_token %}
+                              <button type="submit" class="btn btn-danger">Delete</button>
+                            </form>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="alert alert-info text-center" role="alert">
+            <i class="bi bi-info-circle fs-3"></i>
+            <p class="mb-0 mt-2">No students registered yet. Click "Add New Student" to get started.</p>
+          </div>
+          {% endif %}
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+{% endblock %}

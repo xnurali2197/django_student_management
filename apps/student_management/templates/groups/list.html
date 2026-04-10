@@ -1,0 +1,63 @@
+{% extends 'main/base.html' %}
+
+{% block content %}
+<div class="pagetitle">
+    <h1>Groups</h1>
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'students:dashboard' %}">Home</a></li>
+            <li class="breadcrumb-item active">Groups</li>
+        </ol>
+    </nav>
+</div>
+
+<section class="section">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title d-flex justify-content-between align-items-center">
+                        All Groups
+                        {% if not user.is_superuser %}
+                        <a href="{% url 'students:group_create' %}" class="btn btn-primary">
+                            <i class="bi bi-plus-circle"></i> Create New Group
+                        </a>
+                        {% endif %}
+                    </h5>
+
+                    <div class="row">
+                        {% for group in groups %}
+                        <div class="col-md-4 mb-4">
+                            <div class="card h-100 shadow-sm border-0 bg-light">
+                                <div
+                                    class="card-body text-center d-flex flex-column align-items-center justify-content-center pt-4">
+                                    {% if group.image %}
+                                    <img src="{{ group.image.url }}" class="rounded-circle mb-3"
+                                        style="width: 80px; height: 80px; object-fit: cover;">
+                                    {% else %}
+                                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mb-3"
+                                        style="width: 80px; height: 80px; font-size: 24px; font-weight: bold;">
+                                        {{ group.logo_initials }}
+                                    </div>
+                                    {% endif %}
+                                    <h5 class="card-title p-0">{{ group.name }}</h5>
+                                    <p class="card-text text-muted small">{{ group.get_schedule_type_display }}</p>
+                                    <p class="card-text"><i class="bi bi-people"></i> {{ group.student_count }} Students
+                                    </p>
+                                    <a href="{% url 'students:group_detail' group.pk %}"
+                                        class="btn btn-outline-primary btn-sm mt-2 rounded-pill px-4">View Details</a>
+                                </div>
+                            </div>
+                        </div>
+                        {% empty %}
+                        <div class="col-12 text-center py-5">
+                            <p class="text-muted">No groups found. Create one to get started.</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

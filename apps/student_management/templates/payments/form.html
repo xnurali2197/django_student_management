@@ -1,0 +1,88 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="pagetitle">
+    <h1>{{ title }}</h1>
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'students:dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'students:payment_list' %}">Payments</a></li>
+            <li class="breadcrumb-item active">{{ title }}</li>
+        </ol>
+    </nav>
+</div>
+
+<section class="section">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">{{ title }}</h5>
+
+                    <form method="POST" class="row g-3">
+                        {% csrf_token %}
+
+                        <div class="col-12">
+                            <label class="form-label">Student</label>
+                            {{ form.student }}
+                            {% if form.student.errors %}
+                            <div class="text-danger small">{{ form.student.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Group (Optional)</label>
+                            {{ form.group }}
+                            {% if form.group.errors %}
+                            <div class="text-danger small">{{ form.group.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Amount</label>
+                            {{ form.amount }}
+                            {% if form.amount.errors %}
+                            <div class="text-danger small">{{ form.amount.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Payment Date</label>
+                            {{ form.date }}
+                            {% if form.date.errors %}
+                            <div class="text-danger small">{{ form.date.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Payment For (Month)</label>
+                            {{ form.month_for }}
+                            <div class="form-text">Select any day in the recurring month</div>
+                            {% if form.month_for.errors %}
+                            <div class="text-danger small">{{ form.month_for.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label d-block">&nbsp;</label>
+                            <div class="form-check">
+                                {{ form.is_paid }}
+                                <label class="form-check-label" for="id_is_paid">
+                                    Mark as Paid
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary">Save Payment</button>
+                            <a href="{% url 'students:payment_list' %}" class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

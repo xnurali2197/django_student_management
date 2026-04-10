@@ -1,0 +1,72 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="pagetitle">
+    <h1>{{ title }}</h1>
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'students:dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'students:student_list' %}">Students</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'students:student_detail' student.pk %}">{{ student.first_name
+                    }} {{ student.last_name }}</a></li>
+            <li class="breadcrumb-item active">Add Achievement</li>
+        </ol>
+    </nav>
+</div>
+
+<section class="section">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">{{ title }} for {{ student.first_name }}</h5>
+
+                    <form method="POST" enctype="multipart/form-data" class="row g-3">
+                        {% csrf_token %}
+
+                        <div class="col-12">
+                            <label class="form-label">Title (e.g., IELTS, CEFR)</label>
+                            {{ form.title }}
+                            {% if form.title.errors %}
+                            <div class="text-danger small">{{ form.title.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Description (Optional)</label>
+                            {{ form.description }}
+                            {% if form.description.errors %}
+                            <div class="text-danger small">{{ form.description.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Date Earned</label>
+                            {{ form.date_earned }}
+                            {% if form.date_earned.errors %}
+                            <div class="text-danger small">{{ form.date_earned.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Certificate File (PDF/Image)</label>
+                            {{ form.file }}
+                            {% if form.file.errors %}
+                            <div class="text-danger small">{{ form.file.errors }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary">Save Achievement</button>
+                            <a href="{% url 'students:student_detail' student.pk %}"
+                                class="btn btn-secondary">Cancel</a>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

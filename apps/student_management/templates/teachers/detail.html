@@ -1,0 +1,78 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block content %}
+<div class="pagetitle">
+    <h1>Teacher Details</h1>
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'students:dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'students:teacher_list' %}">Teachers</a></li>
+            <li class="breadcrumb-item active">{{ teacher.get_full_name|default:teacher.username }}</li>
+        </ol>
+    </nav>
+</div>
+
+<section class="section profile">
+    <div class="row">
+        <div class="col-xl-4">
+            <div class="card">
+                <div class="card-body profile-card pt-4 d-flex flex-column align-items-center">
+                    <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center mb-3"
+                        style="width: 120px; height: 120px; font-size: 36px;">
+                        {% if teacher.first_name %}{{ teacher.first_name|first }}{{ teacher.last_name|first }}{% else
+                        %}T{% endif %}
+                    </div>
+                    <h2>{{ teacher.get_full_name|default:teacher.username }}</h2>
+                    <h3>Teacher</h3>
+                    <div class="mt-2 text-muted small">
+                        <i class="bi bi-envelope"></i> {{ teacher.email }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-8">
+            <div class="card">
+                <div class="card-body pt-3">
+                    <h5 class="card-title">Assigned Groups</h5>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Group Name</th>
+                                    <th>Schedule</th>
+                                    <th>Students</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for group in groups %}
+                                <tr>
+                                    <td class="fw-bold">{{ group.name }}</td>
+                                    <td>{{ group.get_schedule_type_display }}</td>
+                                    <td><span class="badge bg-info text-dark">{{ group.student_count }} Students</span>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'students:group_detail' group.pk %}"
+                                            class="btn btn-sm btn-primary">
+                                            <i class="bi bi-search"></i> View Students & Data
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4">This teacher has no assigned
+                                        groups yet.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

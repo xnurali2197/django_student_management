@@ -1,0 +1,247 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+  .form-card {
+    border: none;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+  }
+  
+  .form-section-title {
+    color: #4154f1;
+    font-weight: 600;
+    margin-top: 20px;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #f0f0f0;
+  }
+  
+  .form-label {
+    font-weight: 600;
+    color: #555;
+  }
+  
+  .required-field::after {
+    content: " *";
+    color: red;
+  }
+  
+  .custom-radio-buttons {
+    display: flex;
+    gap: 20px;
+  }
+  
+  .custom-radio-buttons input[type="radio"] {
+    margin-right: 5px;
+  }
+  
+  .photo-preview {
+    max-width: 200px;
+    max-height: 200px;
+    border-radius: 10px;
+    margin-top: 10px;
+    display: none;
+  }
+  
+  .btn-submit {
+    padding: 10px 30px;
+    font-weight: 600;
+  }
+  
+  .help-text {
+    font-size: 0.875rem;
+    color: #6c757d;
+    margin-top: 5px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pagetitle">
+  <h1>{{ title }}</h1>
+  <nav>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'core:dashboard' %}">Dashboard</a></li>
+      <li class="breadcrumb-item"><a href="{% url 'students:student_list' %}">Students</a></li>
+      <li class="breadcrumb-item active">{{ title }}</li>
+    </ol>
+  </nav>
+</div><!-- End Page Title -->
+
+<section class="section">
+  <div class="row">
+    <div class="col-lg-10 mx-auto">
+      
+      <div class="card form-card">
+        <div class="card-body">
+          <h5 class="card-title">
+            <i class="bi bi-person-plus-fill"></i> {{ title }}
+          </h5>
+
+          <form method="POST" enctype="multipart/form-data" class="row g-3">
+            {% csrf_token %}
+            
+            <!-- Personal Information Section -->
+            <div class="col-12">
+              <h6 class="form-section-title">
+                <i class="bi bi-person-circle"></i> Personal Information
+              </h6>
+            </div>
+            
+            <div class="col-md-6">
+              <label for="id_first_name" class="form-label required-field">First Name</label>
+              {{ form.first_name }}
+              {% if form.first_name.errors %}
+                <div class="text-danger">{{ form.first_name.errors }}</div>
+              {% endif %}
+            </div>
+            
+            <div class="col-md-6">
+              <label for="id_last_name" class="form-label required-field">Last Name</label>
+              {{ form.last_name }}
+              {% if form.last_name.errors %}
+                <div class="text-danger">{{ form.last_name.errors }}</div>
+              {% endif %}
+            </div>
+            
+            <div class="col-md-6">
+              <label for="id_birth_date" class="form-label required-field">Birth Date</label>
+              {{ form.birth_date }}
+              {% if form.birth_date.errors %}
+                <div class="text-danger">{{ form.birth_date.errors }}</div>
+              {% endif %}
+            </div>
+            
+            <div class="col-md-6">
+              <label for="id_phone_number" class="form-label">Phone Number</label>
+              {{ form.phone_number }}
+              <div class="help-text">Format: +998 90 123 45 67</div>
+              {% if form.phone_number.errors %}
+                <div class="text-danger">{{ form.phone_number.errors }}</div>
+              {% endif %}
+            </div>
+            
+            <div class="col-12">
+              <label class="form-label required-field">Gender</label>
+              <div class="custom-radio-buttons">
+                {% for radio in form.gender %}
+                  <div class="form-check">
+                    {{ radio.tag }}
+                    <label class="form-check-label" for="{{ radio.id_for_label }}">
+                      {{ radio.choice_label }}
+                    </label>
+                  </div>
+                {% endfor %}
+              </div>
+              {% if form.gender.errors %}
+                <div class="text-danger">{{ form.gender.errors }}</div>
+              {% endif %}
+            </div>
+            
+            <!-- Academic Information Section -->
+            <div class="col-12">
+              <h6 class="form-section-title">
+                <i class="bi bi-mortarboard-fill"></i> Academic Information
+              </h6>
+            </div>
+            
+            <div class="col-md-6">
+              <label for="id_current_academic_level" class="form-label">Current Academic Level</label>
+              {{ form.current_academic_level }}
+              {% if form.current_academic_level.errors %}
+                <div class="text-danger">{{ form.current_academic_level.errors }}</div>
+              {% endif %}
+            </div>
+            
+            <div class="col-md-6">
+              <label for="id_enrollment_status" class="form-label required-field">Enrollment Status</label>
+              {{ form.enrollment_status }}
+              {% if form.enrollment_status.errors %}
+                <div class="text-danger">{{ form.enrollment_status.errors }}</div>
+              {% endif %}
+            </div>
+            
+            <!-- Photo Upload Section -->
+            <div class="col-12">
+              <h6 class="form-section-title">
+                <i class="bi bi-camera-fill"></i> Profile Photo
+              </h6>
+            </div>
+            
+            <div class="col-12">
+              <label for="id_photo" class="form-label">Upload Photo</label>
+              {{ form.photo }}
+              <div class="help-text">Accepted formats: JPG, PNG. Max size: 5MB</div>
+              {% if form.photo.errors %}
+                <div class="text-danger">{{ form.photo.errors }}</div>
+              {% endif %}
+              
+              {% if student.photo %}
+                <div class="mt-3">
+                  <p class="text-muted">Current Photo:</p>
+                  <img src="{{ student.photo.url }}" alt="Current photo" class="photo-preview" style="display: block;">
+                </div>
+              {% endif %}
+              
+              <img id="photoPreview" class="photo-preview" alt="Photo preview">
+            </div>
+            
+            <!-- Form Actions -->
+            <div class="col-12 mt-4">
+              <button type="submit" class="btn btn-primary btn-submit">
+                <i class="bi bi-check-circle"></i> {{ button_text|default:"Save Student" }}
+              </button>
+              <a href="{% url 'students:student_list' %}" class="btn btn-secondary btn-submit">
+                <i class="bi bi-x-circle"></i> Cancel
+              </a>
+            </div>
+            
+          </form>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  // Photo preview functionality
+  document.getElementById('id_photo').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    const preview = document.getElementById('photoPreview');
+    
+    if (file) {
+      const reader = new FileReader();
+      
+      reader.onload = function(e) {
+        preview.src = e.target.result;
+        preview.style.display = 'block';
+      }
+      
+      reader.readAsDataURL(file);
+    } else {
+      preview.style.display = 'none';
+    }
+  });
+  
+  // Form validation
+  (function() {
+    'use strict';
+    var forms = document.querySelectorAll('form');
+    Array.prototype.slice.call(forms).forEach(function(form) {
+      form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+      }, false);
+    });
+  })();
+</script>
+{% endblock %}

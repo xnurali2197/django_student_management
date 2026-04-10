@@ -1,0 +1,145 @@
+{% extends "main/base.html" %}
+{% load static %}
+
+{% block extra_css %}
+<style>
+    .attendance-card {
+        border: none;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .student-row {
+        transition: all 0.2s;
+    }
+
+    .student-row:hover {
+        background-color: #f8f9fa;
+    }
+
+    .status-toggle .btn {
+        opacity: 0.5;
+        transition: all 0.2s;
+    }
+
+    .status-toggle .btn.active {
+        opacity: 1;
+        transform: scale(1.05);
+    }
+
+    .btn-check:checked+.btn-outline-success {
+        background-color: #198754;
+        color: white;
+    }
+
+    .btn-check:checked+.btn-outline-danger {
+        background-color: #dc3545;
+        color: white;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="pagetitle">
+    <h1>Take Attendance</h1>
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'students:dashboard' %}">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'students:group_list' %}">Groups</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'students:group_detail' group.pk %}">{{ group.name }}</a></li>
+            <li class="breadcrumb-item active">Take Attendance</li>
+        </ol>
+    </nav>
+</div>
+
+<section class="section">
+    <div class="row">
+        <div class="col-lg-12">
+            <div class="card attendance-card">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        Attendance for {{ date|date:"F d, Y" }}
+                        <span class="text-muted small ms-2">({{ group.name }})</span>
+                    </h5>
+
+                    <form method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="date" value="{{ date|date:'Y-m-d' }}">
+
+                        <div class="table-responsive">
+                            <table class="table align-middle">
+                                <thead>
+                                    <tr>
+                                        <th scope="col" style="width: 50px;">#</th>
+                                        <th scope="col">Student</th>
+                                        <th scope="col">Status</th>
+                                        <th scope="col">Daily Feedback</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for student in students %}
+                                    <tr class="student-row">
+                                        <td>{{ forloop.counter }}</td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                {% if student.photo %}
+                                                <img src="{{ student.photo.url }}" alt="" class="rounded-circle me-2"
+                                                    style="width: 30px; height: 30px; object-fit: cover;">
+                                                {% else %}
+                                                <i class="bi bi-person-circle fs-4 me-2 text-muted"></i>
+                                                {% endif %}
+                                                <span>{{ student.first_name }} {{ student.last_name }}</span>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <div class="status-toggle" role="group">
+                                                <input type="radio" class="btn-check" name="status_{{ student.id }}"
+                                                    id="present_{{ student.id }}" value="present" checked>
+                                                <label class="btn btn-outline-success btn-sm"
+                                                    for="present_{{ student.id }}">
+                                                    <i class="bi bi-check-circle-fill"></i> Present
+                                                </label>
+
+                                                <input type="radio" class="btn-check" name="status_{{ student.id }}"
+                                                    id="absent_{{ student.id }}" value="absent">
+                                                <label class="btn btn-outline-danger btn-sm"
+                                                    for="absent_{{ student.id }}">
+                                                    <i class="bi bi-x-circle-fill"></i> Absent
+                                                </label>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <input type="text" name="feedback_{{ student.id }}"
+                                                class="form-control form-control-sm" placeholder="Feedback...">
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="mt-4">
+                            <h6 class="fw-bold">Group Overall Feedback</h6>
+                            <textarea name="group_feedback" class="form-control" rows="3"
+                                placeholder="Enter overall group feedback for today..."></textarea>
+                        </div>
+
+                        {% if not students %}
+                        <div class="alert alert-info text-center">
+                            <i class="bi bi-info-circle"></i> No students found in this group.
+                        </div>
+                        {% else %}
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
+                            <a href="{% url 'students:group_detail' group.pk %}"
+                                class="btn btn-secondary me-md-2">Cancel</a>
+                            <button type="submit" class="btn btn-primary">
+                                <i class="bi bi-save"></i> Save Attendance
+                            </button>
+                        </div>
+                        {% endif %}
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
